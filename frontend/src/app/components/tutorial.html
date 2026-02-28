@@ -1,0 +1,98 @@
+<!-- Tutorial Component - Voice Tutorial Screen -->
+
+<div class="tutorial-container" role="main" aria-label="Tutorial de TinderCiegos">
+  
+  <!-- Header -->
+  <header class="tutorial-header">
+    <h1 class="tutorial-title">🎤 Tutorial de TinderCiegos</h1>
+    <p class="tutorial-subtitle">Aprende a usar la app con comandos de voz</p>
+  </header>
+
+  <!-- Main Content -->
+  <main class="tutorial-content">
+    
+    <!-- Tutorial Text Display -->
+    <div class="tutorial-display" role="status" aria-live="polite">
+      <div class="tutorial-text" [class.active]="isPlaying">
+        <p *ngIf="!isPlaying && !tutorialComplete" class="intro-text">
+          Presiona el botón de abajo para comenzar el tutorial de voz.
+        </p>
+        <p *ngIf="isPlaying" class="current-text">
+          {{ currentLineText }}
+        </p>
+        <p *ngIf="tutorialComplete" class="complete-text">
+          ✅ ¡Tutorial completado! Cargando la app...
+        </p>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container" *ngIf="isPlaying || tutorialComplete">
+      <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="progress" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" [style.width.%]="progress"></div>
+      </div>
+      <span class="progress-text">{{ currentLineIndex + 1 }} / {{ tutorialLines.length }}</span>
+    </div>
+
+    <!-- Controls -->
+    <div class="tutorial-controls">
+      
+      <!-- Start Button -->
+      <button 
+        *ngIf="!isPlaying && !tutorialComplete"
+        class="start-btn"
+        (click)="startTutorial()"
+        aria-label="Iniciar tutorial de voz"
+        tabindex="0"
+      >
+        <svg class="play-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <span>Iniciar Tutorial</span>
+      </button>
+
+      <!-- Stop Button -->
+      <button 
+        *ngIf="isPlaying"
+        class="stop-btn"
+        (click)="skipTutorial()"
+        aria-label="Detener tutorial"
+        tabindex="0"
+      >
+        <svg class="stop-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M6 6h12v12H6z"/>
+        </svg>
+        <span>Detener</span>
+      </button>
+
+      <!-- Skip Button -->
+      <button 
+        *ngIf="canSkip && !tutorialComplete"
+        class="skip-btn"
+        (click)="skipTutorial()"
+        aria-label="Saltar tutorial"
+        tabindex="0"
+      >
+        <span>Saltar (Esc)</span>
+      </button>
+
+    </div>
+
+    <!-- Tips -->
+    <div class="tutorial-tips" *ngIf="!isPlaying && !tutorialComplete">
+      <h2>💡 Consejos</h2>
+      <ul>
+        <li>Presiona <kbd>Escape</kbd> para salir del tutorial</li>
+        <li>Presiona <kbd>F1</kbd> en cualquier momento para ver los comandos</li>
+        <li>El audio se reproducirá automáticamente al comenzar</li>
+      </ul>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="tutorial-footer">
+    <p>TinderCiegos - Citas accesibles para todos</p>
+  </footer>
+
+</div>

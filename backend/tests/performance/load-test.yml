@@ -1,0 +1,45 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      name: "Warm up"
+    - duration: 120
+      arrivalRate: 50
+      name: "Load test"
+
+scenarios:
+  - name: "Auth endpoints"
+    weight: 40
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "password123"
+      - get:
+          url: "/api/users/profile"
+          headers:
+            Authorization: "Bearer {{ token }}"
+
+  - name: "Voice endpoints"
+    weight: 30
+    flow:
+      - post:
+          url: "/api/voice/text-to-speech"
+          json:
+            text: "Hello, this is a test"
+          headers:
+            Authorization: "Bearer {{ token }}"
+
+  - name: "Match endpoints"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/matches"
+          headers:
+            Authorization: "Bearer {{ token }}"
+      - post:
+          url: "/api/matches/some-profile-id/like"
+          headers:
+            Authorization: "Bearer {{ token }}"

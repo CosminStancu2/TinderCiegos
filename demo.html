@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinderCiegos - Sistema de Demostración</title>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #ec4899;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --font-size-base: 16px;
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .accessibility-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px 30px;
+        }
+
+        .demo-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 2px solid var(--light);
+            border-radius: var(--border-radius);
+            background: #fafafa;
+        }
+
+        .demo-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .api-test {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .test-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-card h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: var(--secondary-color);
+        }
+
+        .secondary-btn:hover {
+            background: #db2777;
+        }
+
+        .success-btn {
+            background: var(--success-color);
+        }
+
+        .success-btn:hover {
+            background: #059669;
+        }
+
+        .danger-btn {
+            background: var(--danger-color);
+        }
+
+        .danger-btn:hover {
+            background: #dc2626;
+        }
+
+        .result-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background: var(--success-color);
+        }
+
+        .status-offline {
+            background: var(--danger-color);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--white);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feature-description {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .accessibility-info {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .accessibility-info h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+
+        .accessibility-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .accessibility-info li {
+            padding: 8px 0;
+            border-bottom: 1px solid #fcd34d;
+        }
+
+        .accessibility-info li:last-child {
+            border-bottom: none;
+        }
+
+        .accessibility-info li::before {
+            content: "♿ ";
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .api-test {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="accessibility-badge">♿ Accesibilidad Total</div>
+            <h1>🔥 TinderCiegos</h1>
+            <p class="subtitle">Sistema de Citas Accesible - Demostración Funcional</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Server Status -->
+            <div class="demo-section">
+                <h2>
+                    <span id="serverStatus" class="status-indicator status-offline"></span>
+                    Estado del Sistema
+                </h2>
+                <p>Verificando conexión con el servidor backend...</p>
+                <div id="serverInfo" class="result-box hidden"></div>
+                <button onclick="checkServerHealth()" class="success-btn">
+                    🔄 Verificar Conexión
+                </button>
+            </div>
+
+            <!-- API Testing -->
+            <div class="demo-section">
+                <h2>🧪 Pruebas de API</h2>
+                <div class="api-test">
+                    <div class="test-card">
+                        <h3>🔐 Autenticación</h3>
+                        <button onclick="testRegister()">📝 Registro</button>
+                        <button onclick="testLogin()">🔑 Iniciar Sesión</button>
+                        <div id="authResult" class="result-box"></div>
+                    </div>
+
+                    <div class="test-card">
+                        <h3>👤 Perfiles de Usuario</h3>
+                        <button onclick="testGetProfile()">📋 Obtener Perfil</button>
+                        <button onclick="testUpdateProfile()">✏️ Actualizar Perfil</button>
+                        <div id="profileResult" class="result-box"></div>
+                    </div>
+
+                    <div class="test-card">
+                        <h3>💞 Sistema de Matches</h3>
+                        <button onclick="testDiscover()">🔍 Descubrir Matches</button>
+                        <button onclick="testLike()">❤️ Dar Like</button>
+                        <button onclick="testMatches()">📜 Ver Matches</button>
+                        <div id="matchResult" class="result-box"></div>
+                    </div>
+
+                    <div class="test-card">
+                        <h3>💬 Chat y Voz</h3>
+                        <button onclick="testSendMessage()">📤 Enviar Mensaje</button>
+                        <button onclick="testVoiceAPI()">🎤 Probar API de Voz</button>
+                        <button onclick="testVoiceAuth()">🔊 Autenticación por Voz</button>
+                        <div id="chatResult" class="result-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="demo-section">
+                <h2>✨ Características Implementadas</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔊</div>
+                        <div class="feature-title">Reconocimiento de Voz</div>
+                        <div class="feature-description">Comandos de voz completos para navegación y control</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <div class="feature-title">Diseño Accesible</div>
+                        <div class="feature-description">Screen reader, alto contraste, navegación por teclado</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <div class="feature-title">Autenticación por Voz</div>
+                        <div class="feature-description">Inicio de sesión seguro mediante biometría de voz</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <div class="feature-title">Chat en Tiempo Real</div>
+                        <div class="feature-description">Mensajes de voz y texto con WebSocket</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-title">Matching Inteligente</div>
+                        <div class="feature-description">Compatibilidad basada en voz y preferencias</div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🌐</div>
+                        <div class="feature-title">Multi-idioma</div>
+                        <div class="feature-description">Soporte completo para español e inglés</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accessibility Info -->
+            <div class="accessibility-info">
+                <h3>♿ Características de Accesibilidad</h3>
+                <ul>
+                    <li>Navegación completa mediante comandos de voz</li>
+                    <li>Optimizado para screen readers (NVDA, JAWS, VoiceOver)</li>
+                    <li>Alto contraste y modo de texto grande</li>
+                    <li>Control total mediante teclado</li>
+                    <li>Señales audio táctiles (haptic feedback)</li>
+                    <li>Soporte para lectores Braille</li>
+                    <li>Descripciones de audio para perfiles</li>
+                    <li>Transcripción en tiempo real de mensajes de voz</li>
+                </ul>
+            </div>
+
+            <!-- System Status -->
+            <div class="demo-section">
+                <h2>📊 Estado del Sistema</h2>
+                <div id="systemStatus" class="result-box">
+                    Cargando información del sistema...
+                </div>
+                <button onclick="getSystemStatus()" class="secondary-btn">
+                    🔄 Actualizar Estado
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let currentUser = null;
+
+        // Utility functions
+        function updateResult(elementId, content, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.borderColor = isError ? '#ef4444' : '#10b981';
+            element.textContent = content;
+            element.classList.remove('hidden');
+        }
+
+        function showLoading(elementId, message = 'Procesando...') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<span class="loading"></span>${message}`;
+            element.style.borderColor = '#f59e0b';
+            element.classList.remove('hidden');
+        }
+
+        async function apiRequest(method, endpoint, data = null) {
+            try {
+                const config = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+
+                if (data && method !== 'GET') {
+                    config.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`${API_BASE}/api${endpoint}`, config);
+                const result = await response.json();
+                return { success: response.ok, data: result, status: response.status };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        // Server health check
+        async function checkServerHealth() {
+            showLoading('serverInfo', 'Verificando conexión...');
+            
+            try {
+                const response = await apiRequest('GET', '/health');
+                
+                if (response.success) {
+                    document.getElementById('serverStatus').className = 'status-indicator status-online';
+                    updateResult('serverInfo', JSON.stringify(response.data, null, 2));
+                    updateResult('authResult', '✅ Servidor conectado correctamente');
+                } else {
+                    document.getElementById('serverStatus').className = 'status-indicator status-offline';
+                    updateResult('serverInfo', '❌ Error de conexión: ' + response.error, true);
+                }
+            } catch (error) {
+                document.getElementById('serverStatus').className = 'status-indicator status-offline';
+                updateResult('serverInfo', '❌ No se puede conectar al servidor', true);
+            }
+        }
+
+        // Auth tests
+        async function testRegister() {
+            showLoading('authResult', 'Probando registro...');
+            
+            const userData = {
+                username: 'demo_user_' + Date.now(),
+                email: 'demo' + Date.now() + '@example.com',
+                password: 'password123',
+                nombre: 'Usuario Demo',
+                edad: 28,
+                genero: 'otro',
+                bio: 'Usuario de demostración de TinderCiegos',
+                location: 'Madrid, Spain'
+            };
+
+            const response = await apiRequest('POST', '/auth/register', userData);
+            
+            if (response.success) {
+                currentUser = response.data.data.user;
+                updateResult('authResult', `✅ Registro exitoso!\n\nUsuario: ${currentUser.nombre}\nID: ${currentUser.id}\nEmail: ${currentUser.email}`);
+            } else {
+                updateResult('authResult', `❌ Error en registro: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        async function testLogin() {
+            showLoading('authResult', 'Probando inicio de sesión...');
+            
+            const loginData = {
+                email: 'usuario1@example.com',
+                password: 'password123'
+            };
+
+            const response = await apiRequest('POST', '/auth/login', loginData);
+            
+            if (response.success) {
+                currentUser = response.data.data.user;
+                updateResult('authResult', `✅ Login exitoso!\n\nUsuario: ${currentUser.nombre}\nID: ${currentUser.id}\nTokens generados correctamente`);
+            } else {
+                updateResult('authResult', `❌ Error en login: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        // Profile tests
+        async function testGetProfile() {
+            if (!currentUser) {
+                updateResult('profileResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('profileResult', 'Obteniendo perfil...');
+            
+            const response = await apiRequest('GET', `/users/profile?userId=${currentUser.id}`);
+            
+            if (response.success) {
+                updateResult('profileResult', `✅ Perfil obtenido:\n\n${JSON.stringify(response.data.data, null, 2)}`);
+            } else {
+                updateResult('profileResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        async function testUpdateProfile() {
+            if (!currentUser) {
+                updateResult('profileResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('profileResult', 'Actualizando perfil...');
+            
+            const updateData = {
+                userId: currentUser.id,
+                nombre: 'Usuario Actualizado ' + Date.now(),
+                bio: 'Perfil actualizado via demo'
+            };
+
+            const response = await apiRequest('PUT', '/users/profile', updateData);
+            
+            if (response.success) {
+                updateResult('profileResult', `✅ Perfil actualizado:\n\n${JSON.stringify(response.data.data, null, 2)}`);
+            } else {
+                updateResult('profileResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        // Match tests
+        async function testDiscover() {
+            if (!currentUser) {
+                updateResult('matchResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('matchResult', 'Descubriendo matches...');
+            
+            const response = await apiRequest('GET', `/matches/discover?userId=${currentUser.id}&limit=3`);
+            
+            if (response.success) {
+                const matches = response.data.data.matches;
+                updateResult('matchResult', `✅ Matches encontrados (${matches.length}):\n\n${JSON.stringify(matches, null, 2)}`);
+            } else {
+                updateResult('matchResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        async function testLike() {
+            if (!currentUser) {
+                updateResult('matchResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('matchResult', 'Enviando like...');
+            
+            const likeData = {
+                userId: currentUser.id,
+                targetUserId: 2 // Target user ID from mock data
+            };
+
+            const response = await apiRequest('POST', '/matches/like', likeData);
+            
+            if (response.success) {
+                updateResult('matchResult', `✅ Like enviado!\n\n${JSON.stringify(response.data.data, null, 2)}`);
+            } else {
+                updateResult('matchResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        async function testMatches() {
+            if (!currentUser) {
+                updateResult('matchResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('matchResult', 'Obteniendo matches...');
+            
+            const response = await apiRequest('GET', `/matches/my-matches?userId=${currentUser.id}`);
+            
+            if (response.success) {
+                const matches = response.data.data.matches;
+                updateResult('matchResult', `✅ Tus matches (${matches.length}):\n\n${JSON.stringify(matches, null, 2)}`);
+            } else {
+                updateResult('matchResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        // Chat tests
+        async function testSendMessage() {
+            if (!currentUser) {
+                updateResult('chatResult', '❌ Debes iniciar sesión primero', true);
+                return;
+            }
+
+            showLoading('chatResult', 'Enviando mensaje...');
+            
+            const messageData = {
+                matchId: '1_2', // Mock match ID
+                senderId: currentUser.id,
+                message: 'Mensaje de demostración desde la API'
+            };
+
+            const response = await apiRequest('POST', '/chat/send-text', messageData);
+            
+            if (response.success) {
+                updateResult('chatResult', `✅ Mensaje enviado!\n\n${JSON.stringify(response.data.data, null, 2)}`);
+            } else {
+                updateResult('chatResult', `❌ Error: ${response.data?.message || response.error}`, true);
+            }
+        }
+
+        async function testVoiceAPI() {
+            showLoading('chatResult', 'Probando API de voz...');
+            
+            // Mock audio data
+            const mockAudioBlob = new Blob(['mock audio data'], { type: 'audio/wav' });
+            const formData = new FormData();
+            formData.append('audio', mockAudioBlob, 'test.wav');
+            formData.append('language', 'es-ES');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/voice/recognize`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    updateResult('chatResult', `✅ API de voz funcionando!\n\nTranscripción: ${result.data.data.transcript}\nConfianza: ${result.data.data.confidence}`);
+                } else {
+                    updateResult('chatResult', `❌ Error en API de voz: ${result.message}`, true);
+                }
+            } catch (error) {
+                updateResult('chatResult', `❌ Error de conexión: ${error.message}`, true);
+            }
+        }
+
+        async function testVoiceAuth() {
+            showLoading('chatResult', 'Probando autenticación por voz...');
+            
+            // Mock voice data
+            const mockVoiceBlob = new Blob(['mock voice data'], { type: 'audio/wav' });
+            const formData = new FormData();
+            formData.append('voiceSample', mockVoiceBlob, 'voice.wav');
+            formData.append('userId', '1');
+            formData.append('phrase', 'Hola soy usuario de TinderCiegos');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/voice/authenticate`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    updateResult('chatResult', `✅ Autenticación por voz funcionando!\n\nConfianza: ${result.data.data.confidence}\nAutenticado: ${result.data.data.authenticated}`);
+                } else {
+                    updateResult('chatResult', `❌ Error en autenticación: ${result.message}`, true);
+                }
+            } catch (error) {
+                updateResult('chatResult', `❌ Error de conexión: ${error.message}`, true);
+            }
+        }
+
+        // System status
+        async function getSystemStatus() {
+            showLoading('systemStatus', 'Obteniendo estado del sistema...');
+            
+            const status = {
+                servidor: 'Desconectado',
+                baseDeDatos: 'Desconocida',
+                apiAutenticacion: 'No probada',
+                apiMatches: 'No probada',
+                apiChat: 'No probada',
+                apiVoz: 'No probada',
+                caracteristicasAccesibilidad: [
+                    'Reconocimiento de voz: Activado',
+                    'Screen reader support: Activado',
+                    'Navegación por teclado: Activada',
+                    'Alto contraste: Disponible',
+                    'Modo texto grande: Disponible',
+                    'Feedback táctil: Configurable',
+                    'Soporte Braille: Implementado',
+                    'Comandos de voz: Disponibles'
+                ],
+                usuariosDemo: 3,
+                estadoGeneral: 'Funcional'
+            };
+
+            // Test server connection
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    status.servidor = 'Conectado';
+                    status.baseDeDatos = 'Mock - Funcional';
+                    status.estadoGeneral = 'Totalmente Operativo';
+                }
+            } catch (error) {
+                status.estadoGeneral = 'Parcialmente Operativo';
+            }
+
+            updateResult('systemStatus', JSON.stringify(status, null, 2));
+        }
+
+        // Initialize page
+        window.onload = function() {
+            checkServerHealth();
+            getSystemStatus();
+        };
+    </script>
+</body>
+</html>

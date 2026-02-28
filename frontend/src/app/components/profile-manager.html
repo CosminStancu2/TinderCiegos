@@ -1,0 +1,656 @@
+<!-- Profile Manager Component - Voice-First Profile Management -->
+
+<div class="profile-manager" role="application" aria-label="Gestor de perfil">
+  <!-- Header -->
+  <header class="profile-header" role="banner">
+    <button 
+      class="close-btn"
+      (click)="close()"
+      aria-label="Cerrar gestor de perfil"
+      tabindex="0"
+    >
+      <svg class="close-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+      </svg>
+    </button>
+
+    <h1 class="header-title">Gestor de Perfil</h1>
+
+    <button 
+      class="save-btn"
+      (click)="saveCurrentSection()"
+      [disabled]="isSaving"
+      [attr.aria-label]="`Guardar ${getSectionTitle(currentSection)}`"
+      tabindex="0"
+    >
+      <svg class="save-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14l4-4V3c0-1.1-.9-2-2-2zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/>
+      </svg>
+      <span class="save-text">{{ isSaving ? 'Guardando...' : 'Guardar' }}</span>
+    </button>
+  </header>
+
+  <!-- Status Messages -->
+  <div *ngIf="messages.length > 0" class="status-messages" role="status" aria-live="polite">
+    <div *ngFor="let message of messages; trackBy: trackByMessage" class="status-message">
+      {{ message }}
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="profile-nav" role="navigation" aria-label="Secciones del perfil">
+    <button 
+      class="nav-tab"
+      [class.active]="currentSection === 'basic'"
+      (click)="navigateToSection('basic')"
+      [attr.aria-pressed]="currentSection === 'basic'"
+      [attr.aria-label]="`Información básica ${currentSection === 'basic' ? '(actual)' : ''}`"
+      tabindex="0"
+    >
+      <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+      </svg>
+      <span>Información</span>
+    </button>
+
+    <button 
+      class="nav-tab"
+      [class.active]="currentSection === 'voice'"
+      (click)="navigateToSection('voice')"
+      [attr.aria-pressed]="currentSection === 'voice'"
+      [attr.aria-label]="`Perfil de voz ${currentSection === 'voice' ? '(actual)' : ''}`"
+      tabindex="0"
+    >
+      <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 2.76 2.24 5 5 5s5-2.24 5-5h2z"/>
+      </svg>
+      <span>Voz</span>
+    </button>
+
+    <button 
+      class="nav-tab"
+      [class.active]="currentSection === 'accessibility'"
+      (click)="navigateToSection('accessibility')"
+      [attr.aria-pressed]="currentSection === 'accessibility'"
+      [attr.aria-label]="`Accesibilidad ${currentSection === 'accessibility' ? '(actual)' : ''}`"
+      tabindex="0"
+    >
+      <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M20.5 6c-2.61.7-5.67 1-8.5 1s-5.89-.3-8.5-1L3 8c1.86.5 4.83.72 7.5.72s5.64-.22 7.5-.72l2.5-2zm-.13 3.36L18 12.5c-1.86.5-4.83.72-7.5.72s-5.64-.22-7.5-.72L3 12.5l2.37 2.14C7.82 15 10.79 15.22 13.5 15.22s5.68-.22 7.13-.72L21.63 9.36z"/>
+        <path d="M13.63 12.64L18 8.5c-1.86.5-4.83.72-7.5.72S4.64 8 3 8.5l4.37 4.14C8.29 13.14 11.08 13.36 13.5 13.36s5.21-.22 6.13-.72z"/>
+      </svg>
+      <span>Accesibilidad</span>
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="profile-content" role="main">
+    <!-- Basic Profile Section -->
+    <section *ngIf="currentSection === 'basic'" class="section-content basic-section" role="tabpanel" aria-labelledby="basic-tab">
+      <h2 class="section-title">Información Básica</h2>
+      
+      <!-- Profile Photo Preview -->
+      <div class="profile-photo-section" *ngIf="photos.length > 0">
+        <img [src]="photos[0].url" alt="Foto de perfil" class="profile-photo-preview">
+      </div>
+      <div class="profile-photo-section" *ngIf="photos.length === 0">
+        <div class="profile-photo-placeholder">
+          <svg class="placeholder-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+        <p class="photo-placeholder-text">Sin foto de perfil</p>
+      </div>
+      
+      <!-- Demo Profile Info Banner -->
+      <div class="demo-banner" *ngIf="profileData.name === 'María García'" role="status">
+        <svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        <span>Datos de demostración cargados</span>
+      </div>
+      
+      <form class="profile-form" (ngSubmit)="saveBasicProfile()" novalidate>
+        <div class="form-group">
+          <label for="name" class="form-label">Nombre completo</label>
+          <input 
+            id="name"
+            type="text"
+            class="form-input"
+            [(ngModel)]="profileData.name"
+            name="name"
+            [ngModelOptions]="{standalone: true}"
+            [class.error]="errors.name"
+            [attr.aria-invalid]="errors.name ? 'true' : 'false'"
+            [attr.aria-describedby]="errors.name ? 'name-error' : null"
+            tabindex="0"
+          />
+          <span *ngIf="errors.name" id="name-error" class="error-message" role="alert">
+            {{ errors.name }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="birth_date" class="form-label">Fecha de nacimiento</label>
+          <input 
+            id="birth_date"
+            type="date"
+            class="form-input"
+            [(ngModel)]="profileData.birth_date"
+            name="birth_date"
+            [ngModelOptions]="{standalone: true}"
+            [class.error]="errors.birth_date"
+            [attr.aria-invalid]="errors.birth_date ? 'true' : 'false'"
+            [attr.aria-describedby]="errors.birth_date ? 'birth-date-error' : null"
+            tabindex="0"
+          />
+          <span *ngIf="errors.birth_date" id="birth-date-error" class="error-message" role="alert">
+            {{ errors.birth_date }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="gender" class="form-label">Género</label>
+          <select 
+            id="gender"
+            class="form-select"
+            [(ngModel)]="profileData.gender"
+            name="gender"
+            [ngModelOptions]="{standalone: true}"
+            [class.error]="errors.gender"
+            [attr.aria-invalid]="errors.gender ? 'true' : 'false'"
+            [attr.aria-describedby]="errors.gender ? 'gender-error' : null"
+            tabindex="0"
+          >
+            <option value="">Selecciona tu género</option>
+            <option value="male">Hombre</option>
+            <option value="female">Mujer</option>
+            <option value="other">Otro</option>
+          </select>
+          <span *ngIf="errors.gender" id="gender-error" class="error-message" role="alert">
+            {{ errors.gender }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="looking_for" class="form-label">Busco</label>
+          <select 
+            id="looking_for"
+            class="form-select"
+            [(ngModel)]="profileData.looking_for"
+            name="looking_for"
+            [ngModelOptions]="{standalone: true}"
+            [class.error]="errors.looking_for"
+            [attr.aria-invalid]="errors.looking_for ? 'true' : 'false'"
+            [attr.aria-describedby]="errors.looking_for ? 'looking-for-error' : null"
+            tabindex="0"
+          >
+            <option value="">¿Qué buscas?</option>
+            <option value="male">Hombres</option>
+            <option value="female">Mujeres</option>
+            <option value="other">Otros</option>
+            <option value="all">Todos</option>
+          </select>
+          <span *ngIf="errors.looking_for" id="looking-for-error" class="error-message" role="alert">
+            {{ errors.looking_for }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="bio" class="form-label">Biografía</label>
+          <textarea 
+            id="bio"
+            class="form-textarea"
+            [(ngModel)]="profileData.bio"
+            name="bio"
+            [ngModelOptions]="{standalone: true}"
+            rows="4"
+            placeholder="Cuéntanos sobre ti..."
+            tabindex="0"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city" class="form-label">Ciudad</label>
+            <input 
+              id="city"
+              type="text"
+              class="form-input"
+              [(ngModel)]="profileData.city"
+              name="city"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="country" class="form-label">País</label>
+            <input 
+              id="country"
+              type="text"
+              class="form-input"
+              [(ngModel)]="profileData.country"
+              name="country"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="height_cm" class="form-label">Altura (cm)</label>
+            <input 
+              id="height_cm"
+              type="number"
+              class="form-input"
+              [(ngModel)]="profileData.height_cm"
+              name="height_cm"
+              [ngModelOptions]="{standalone: true}"
+              placeholder="165"
+              tabindex="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="body_type" class="form-label">Tipo de cuerpo</label>
+            <select 
+              id="body_type"
+              class="form-select"
+            [(ngModel)]="profileData.body_type"
+            name="body_type"
+            [ngModelOptions]="{standalone: true}"
+            tabindex="0"
+            >
+              <option value="">Selecciona</option>
+              <option value="slim">Delgado</option>
+              <option value="average">Atlético</option>
+              <option value="curvy">Curvilíneo</option>
+              <option value="athletic">Musculoso</option>
+              <option value="large">Corpulento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="exercise" class="form-label">Ejercicio</label>
+          <select 
+            id="exercise"
+            class="form-select"
+            [(ngModel)]="profileData.exercise"
+            name="exercise"
+            [ngModelOptions]="{standalone: true}"
+            tabindex="0"
+          >
+            <option value="">¿Haces ejercicio?</option>
+            <option value="never">Nunca</option>
+            <option value="sometimes">A veces</option>
+            <option value="regularly">Regularmente</option>
+            <option value="always">Siempre</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="education" class="form-label">Educación</label>
+          <input 
+            id="education"
+            type="text"
+            class="form-input"
+            [(ngModel)]="profileData.education"
+            name="education"
+            [ngModelOptions]="{standalone: true}"
+            tabindex="0"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="work" class="form-label">Trabajo</label>
+          <input 
+            id="work"
+            type="text"
+            class="form-input"
+            [(ngModel)]="profileData.work"
+            name="work"
+            [ngModelOptions]="{standalone: true}"
+            tabindex="0"
+          />
+        </div>
+      </form>
+    </section>
+
+    <!-- Voice Profile Section -->
+    <section *ngIf="currentSection === 'voice'" class="section-content voice-section" role="tabpanel" aria-labelledby="voice-tab">
+      <h2 class="section-title">Perfil de Voz</h2>
+      
+      <form class="voice-form" (ngSubmit)="saveVoiceProfile()" novalidate>
+        <div class="form-group">
+          <label for="voice_bio" class="form-label">Biografía de voz</label>
+          <textarea 
+            id="voice_bio"
+            class="form-textarea"
+            [(ngModel)]="voiceProfile.voice_bio"
+            name="voice_bio"
+            [ngModelOptions]="{standalone: true}"
+            rows="4"
+            placeholder="Describe tu voz y cómo te gusta comunicarte..."
+            tabindex="0"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="voice_description" class="form-label">Descripción vocal</label>
+          <textarea 
+            id="voice_description"
+            class="form-textarea"
+            [(ngModel)]="voiceProfile.voice_description"
+            name="voice_description"
+            [ngModelOptions]="{standalone: true}"
+            rows="3"
+            placeholder="Características de tu voz (tono, ritmo, acento, etc.)..."
+            tabindex="0"
+          ></textarea>
+        </div>
+
+        <!-- Voice Recording Section -->
+        <div class="voice-recording-section">
+          <h3 class="recording-title">Grabar muestra de voz</h3>
+          
+          <div class="recording-controls">
+            <button 
+              type="button"
+              class="record-btn"
+              [class.recording]="isRecordingVoice"
+              (click)="isRecordingVoice ? stopVoiceRecording() : startVoiceRecording()"
+              [disabled]="isSaving"
+              [attr.aria-label]="isRecordingVoice ? 'Detener grabación' : 'Iniciar grabación de voz'"
+              [attr.aria-pressed]="isRecordingVoice"
+              tabindex="0"
+            >
+              <svg class="record-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path *ngIf="!isRecordingVoice" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 2.76 2.24 5 5 5s5-2.24 5-5h2z"/>
+                <path *ngIf="isRecordingVoice" d="M12 17c-3.31 0-6-2.69-6-6V3h2v8c0 2.21 1.79 4 4 4s4-1.79 4-4V3h2v8c0 3.31-2.69 6-6 6z"/>
+              </svg>
+              <span class="record-text">{{ isRecordingVoice ? 'Detener' : 'Grabar' }}</span>
+            </button>
+
+            <div *ngIf="isRecordingVoice" class="recording-timer" role="timer" aria-live="polite">
+              <svg class="timer-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9c2.12 0 4.07-.74 5.62-2l1.42 1.42c.51-.43.99-.9 1.41-1.41C18.37 15.54 20 11.95 20 8c0-4.42-1.58-8.06-4.03-10.61z"/>
+              </svg>
+              <span class="timer-text">{{ formatVoiceDuration() }}</span>
+            </div>
+          </div>
+
+          <div class="recording-instructions">
+            <p class="instruction-text">
+              Habla naturalmente durante 1-2 minutos. Presenta tu nombre, qué te gusta hacer, 
+              y qué buscas en TinderCiegos. Esto ayudará a otros conocerte mejor por tu voz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Voice Profile Settings -->
+        <div class="voice-settings">
+          <h3 class="settings-title">Configuración de voz</h3>
+          
+          <div class="setting-item">
+            <label class="setting-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="voiceProfile.is_voice_primary"
+                name="is_voice_primary"
+                [ngModelOptions]="{standalone: true}"
+                class="setting-checkbox"
+                tabindex="0"
+              />
+              <span class="setting-text">Marcar como perfil de voz principal</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Accessibility Section -->
+    <section *ngIf="currentSection === 'accessibility'" class="section-content accessibility-section" role="tabpanel" aria-labelledby="accessibility-tab">
+      <h2 class="section-title">Configuración de Accesibilidad</h2>
+      
+      <form class="accessibility-form" (ngSubmit)="saveAccessibilityPreferences()" novalidate>
+        <!-- Screen Reader Settings -->
+        <div class="settings-group">
+          <h3 class="group-title">Lector de pantalla</h3>
+          
+          <div class="form-group">
+            <label for="screen_reader" class="form-label">Lector de pantalla preferido</label>
+            <select 
+              id="screen_reader"
+              class="form-select"
+              [(ngModel)]="accessibilityPreferences.screen_reader"
+              name="screen_reader"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            >
+              <option value="auto">Auto-detectar</option>
+              <option value="voiceover">VoiceOver (iOS)</option>
+              <option value="talkback">TalkBack (Android)</option>
+              <option value="jaws">JAWS</option>
+              <option value="nvda">NVDA</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Voice Settings -->
+        <div class="settings-group">
+          <h3 class="group-title">Configuración de voz</h3>
+          
+          <div class="form-group">
+            <label for="voice_speed" class="form-label">Velocidad de voz: {{ accessibilityPreferences.voice_speed }}x</label>
+            <input 
+              id="voice_speed"
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.1"
+              class="form-slider"
+              [(ngModel)]="accessibilityPreferences.voice_speed"
+              name="voice_speed"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="voice_pitch" class="form-label">Tono de voz: {{ accessibilityPreferences.voice_pitch }}x</label>
+            <input 
+              id="voice_pitch"
+              type="range"
+              min="0.5"
+              max="2.0"
+              step="0.1"
+              class="form-slider"
+              [(ngModel)]="accessibilityPreferences.voice_pitch"
+              name="voice_pitch"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="voice_gender" class="form-label">Género de voz</label>
+            <select 
+              id="voice_gender"
+              class="form-select"
+              [(ngModel)]="accessibilityPreferences.voice_gender"
+              name="voice_gender"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            >
+              <option value="neutral">Neutral</option>
+              <option value="male">Masculino</option>
+              <option value="female">Femenino</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Settings -->
+        <div class="settings-group">
+          <h3 class="group-title">Configuración visual</h3>
+          
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.high_contrast_mode"
+                name="high_contrast_mode"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Modo alto contraste</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.large_text_mode"
+                name="large_text_mode"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Texto grande</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Interaction Settings -->
+        <div class="settings-group">
+          <h3 class="group-title">Interacción</h3>
+          
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.voice_commands"
+                name="voice_commands"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Comandos de voz</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.keyboard_navigation"
+                name="keyboard_navigation"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Navegación por teclado</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.audio_cues"
+                name="audio_cues"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Pistas de audio</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.haptic_feedback"
+                name="haptic_feedback"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Feedback háptico</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input 
+                type="checkbox"
+                [(ngModel)]="accessibilityPreferences.braille_display"
+                name="braille_display"
+                [ngModelOptions]="{standalone: true}"
+                class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Pantalla braille</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Language Settings -->
+        <div class="settings-group">
+          <h3 class="group-title">Idioma</h3>
+          
+          <div class="form-group">
+            <label for="preferred_language" class="form-label">Idioma preferida</label>
+            <select 
+              id="preferred_language"
+              class="form-select"
+              [(ngModel)]="accessibilityPreferences.preferred_language"
+              name="preferred_language"
+              [ngModelOptions]="{standalone: true}"
+              tabindex="0"
+            >
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+            <input 
+              type="checkbox"
+              [(ngModel)]="accessibilityPreferences.auto_play_descriptions"
+              name="auto_play_descriptions"
+              [ngModelOptions]="{standalone: true}"
+              class="form-checkbox"
+                tabindex="0"
+              />
+              <span class="checkbox-text">Reproducir descripciones automáticamente</span>
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <!-- Accessibility Actions -->
+      <div class="accessibility-actions">
+        <button 
+          class="action-btn complete-btn"
+          (click)="completeOnboarding()"
+          tabindex="0"
+        >
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+          Completar configuración
+        </button>
+
+        <button 
+          class="action-btn audio-desc-btn"
+          (click)="generateAudioDescription()"
+          tabindex="0"
+        >
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+          </svg>
+          Generar descripción de audio
+        </button>
+      </div>
+    </section>
+  </main>
+</div>

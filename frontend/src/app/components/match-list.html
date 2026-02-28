@@ -1,0 +1,408 @@
+<!-- Match List Component - Voice-First Match Browser -->
+
+<div class="match-list-container" role="application" aria-label="Lista de matches">
+  <!-- Header -->
+  <header class="match-header" role="banner">
+    <button 
+      class="back-btn"
+      (click)="goBackToDiscover()"
+      aria-label="Volver a descubrir"
+      tabindex="0"
+    >
+      <svg class="back-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+
+    <div class="header-content">
+      <h1 class="header-title">Tus Matches</h1>
+      <div class="match-count" role="status" aria-live="polite">
+        <span class="count-number">{{ filteredMatches.length }}</span>
+        <span class="count-text">matches encontrados</span>
+      </div>
+    </div>
+
+    <button 
+      class="refresh-btn"
+      (click)="refreshMatches()"
+      [disabled]="isLoading"
+      [attr.aria-label]="isLoading ? 'Actualizando...' : 'Actualizar lista'"
+      tabindex="0"
+    >
+      <svg class="refresh-icon" [class.spinning]="isLoading" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Filters and Search -->
+  <section class="filters-section" role="search" aria-label="Filtros y búsqueda">
+    <div class="filter-tabs">
+      <button 
+        class="filter-tab"
+        [class.active]="currentFilter === 'all'"
+        (click)="filterMatches('all')"
+        [attr.aria-pressed]="currentFilter === 'all'"
+        [attr.aria-label]="`Mostrar todos los matches ${currentFilter === 'all' ? '(activo)' : ''}`"
+        tabindex="0"
+      >
+        Todos
+      </button>
+
+      <button 
+        class="filter-tab"
+        [class.active]="currentFilter === 'new'"
+        (click)="filterMatches('new')"
+        [attr.aria-pressed]="currentFilter === 'new'"
+        [attr.aria-label]="`Mostrar matches nuevos ${currentFilter === 'new' ? '(activo)' : ''}`"
+        tabindex="0"
+      >
+        Nuevos
+      </button>
+
+      <button 
+        class="filter-tab"
+        [class.active]="currentFilter === 'favorites'"
+        (click)="filterMatches('favorites')"
+        [attr.aria-pressed]="currentFilter === 'favorites'"
+        [attr.aria-label]="`Mostrar favoritos ${currentFilter === 'favorites' ? '(activo)' : ''}`"
+        tabindex="0"
+      >
+        Favoritos
+      </button>
+    </div>
+
+    <div class="search-controls">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+        <input 
+          type="search"
+          class="search-input"
+          placeholder="Buscar por nombre..."
+          [(ngModel)]="searchQuery"
+          (input)="searchMatches($any($event.target).value)"
+          [attr.aria-label]="`Buscar: ${searchQuery} resultado${filteredMatches.length === 1 ? '' : 's'} encontrados`"
+          tabindex="0"
+        />
+      </div>
+
+      <div class="sort-controls">
+        <select 
+          class="sort-select"
+          [(ngModel)]="sortBy"
+          (change)="sortMatches($any($event.target).value)"
+          aria-label="Ordenar por"
+          tabindex="0"
+        >
+          <option value="recent">Más recientes</option>
+          <option value="compatible">Más compatibles</option>
+          <option value="name">Nombre</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state" role="status" aria-live="polite">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Cargando matches...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredMatches.length === 0" class="empty-state" role="status" aria-live="polite">
+    <svg class="empty-icon" aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 5.4 2.14 10.55 2.14c2.03 0 3.93.64 5.45 1.73V1h2v15.35zm0-3.69c-1.73-.66-3.6-1-5.45-1C5.58 16.66 4 14.47 4 12s1.58-4.66 2.55-6.66c1.85 0 3.72.34 5.45 1V17.66z"/>
+    </svg>
+    <h2 class="empty-title">No hay matches</h2>
+    <p class="empty-description">
+      {{ currentFilter === 'all' ? 'No tienes matches todavía. ¡Sigue descubriendo perfiles!' :
+         currentFilter === 'new' ? 'No tienes matches nuevos.' :
+         'No tienes favoritos guardados.' }}
+    </p>
+    <button 
+      *ngIf="currentFilter !== 'all'"
+      class="action-btn"
+      (click)="filterMatches('all')"
+      tabindex="0"
+    >
+      Ver todos los matches
+    </button>
+  </div>
+
+  <!-- Matches List -->
+  <main *ngIf="!isLoading && filteredMatches.length > 0" class="matches-list" role="main">
+    <div class="matches-grid">
+      <article 
+        *ngFor="let match of currentMatches; trackBy: trackByMatchId"
+        class="match-card"
+        [class.selected]="selectedMatch?.id === match.id"
+        (click)="selectMatch(match)"
+        (keyup.enter)="selectMatch(match)"
+        tabindex="0"
+        role="button"
+        [attr.aria-label]="getMatchAriaLabel(match)"
+        [attr.aria-pressed]="selectedMatch?.id === match.id"
+      >
+        <!-- Match Header -->
+        <header class="match-header">
+          <div class="match-avatar">
+            <img 
+              *ngIf="match.matched_user.photos?.length > 0"
+              [src]="getMainPhotoUrl(match.matched_user.photos)"
+              [alt]="'Foto de ' + match.matched_user.name"
+              class="avatar-image"
+            />
+            <div *ngIf="!match.matched_user.photos?.length" class="avatar-placeholder">
+              <span class="avatar-initials">{{ getInitials(match.matched_user.name) }}</span>
+            </div>
+          </div>
+
+          <div class="match-info">
+            <h3 class="match-name">{{ match.matched_user.name }}</h3>
+            <div class="match-age">{{ match.matched_user.age }} años</div>
+            <div class="match-location">{{ match.matched_user.city }}</div>
+            <div class="match-time">{{ formatMatchTime(match.matched_at) }}</div>
+          </div>
+
+          <div class="match-actions-header">
+            <button 
+              class="favorite-btn"
+              (click)="$event.stopPropagation(); toggleFavorite(match)"
+              [class.favorited]="match.is_favorite"
+              [attr.aria-label]="match.is_favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+              [attr.aria-pressed]="match.is_favorite"
+              tabindex="0"
+            >
+              <svg class="favorite-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 5.4 2.14 10.55 2.14c2.03 0 3.93.64 5.45 1.73V1h2v15.35zm0-3.69c-1.73-.66-3.6-1-5.45-1C5.58 16.66 4 14.47 4 12s1.58-4.66 2.55-6.66c1.85 0 3.72.34 5.45 1V17.66z"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Match Content -->
+        <section class="match-content">
+          <!-- Bio Preview -->
+          <div *ngIf="match.matched_user.bio" class="match-bio">
+            <p class="bio-text">{{ match.matched_user.bio | slice:0:150 }}{{ match.matched_user.bio.length > 150 ? '...' : '' }}</p>
+          </div>
+
+          <!-- Voice Compatibility -->
+          <div *ngIf="showCompatibilityInfo && match.voice_compatibility_score" class="compatibility-info">
+            <div class="compatibility-score" 
+                 [attr.aria-label]="`Compatibilidad de voz: ${match.voice_compatibility_score}%`"
+                 [style.color]="getCompatibilityColor(match.voice_compatibility_score)">
+              <div class="score-circle" [style.background-color]="getCompatibilityColor(match.voice_compatibility_score)">
+                {{ Math.round(match.voice_compatibility_score) }}%
+              </div>
+              <span class="score-label">{{ getCompatibilityLabel(match.voice_compatibility_score) }}</span>
+            </div>
+          </div>
+
+          <!-- Voice Profile -->
+          <div *ngIf="match.voice_profile" class="voice-profile-info">
+            <button 
+              class="play-voice-btn"
+              (click)="$event.stopPropagation(); playVoiceProfile(match)"
+              aria-label="Escuchar muestra de voz"
+              tabindex="0"
+            >
+              <svg class="play-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span class="voice-text">Escuchar voz</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <footer class="match-actions">
+          <button 
+            class="action-btn chat-btn"
+            (click)="$event.stopPropagation(); openMatchChat(match.id)"
+            aria-label="Iniciar chat"
+            tabindex="0"
+          >
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            </svg>
+            Chat
+          </button>
+
+          <button 
+            class="action-btn details-btn"
+            (click)="$event.stopPropagation(); selectMatch(match)"
+            [attr.aria-pressed]="selectedMatch?.id === match.id"
+            aria-label="Ver detalles"
+            tabindex="0"
+          >
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            Detalles
+          </button>
+        </footer>
+
+        <!-- New Match Badge -->
+        <div *ngIf="isNewMatch(match)" class="new-match-badge" aria-hidden="true">
+          <span class="new-text">Nuevo</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages > 1" class="pagination" role="navigation" aria-label="Paginación">
+    <button 
+      class="pagination-btn"
+      [disabled]="currentPage === 1"
+      (click)="goToPage(currentPage - 1)"
+      [attr.aria-label]="`Página anterior`"
+      tabindex="0"
+    >
+      <svg class="pagination-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+      </svg>
+    </button>
+
+    <div class="pagination-info">
+      <span class="current-page">{{ currentPage }}</span>
+      <span class="page-separator">de</span>
+      <span class="total-pages">{{ totalPages }}</span>
+    </div>
+
+    <button 
+      class="pagination-btn"
+      [disabled]="currentPage === totalPages"
+      (click)="goToPage(currentPage + 1)"
+      [attr.aria-label]="`Siguiente página`"
+      tabindex="0"
+    >
+      <svg class="pagination-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M10 6L8.59 7.41 13.17 12l-4.58-4.59L10 6l6 6-6 6 1.41-1.41L10 6z"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Match Details Modal -->
+  <div *ngIf="selectedMatch" class="match-details-overlay" role="dialog" aria-modal="true" aria-labelledby="match-details-title">
+    <div class="match-details-modal" (click)="$event.stopPropagation()">
+      <button 
+        class="close-modal-btn"
+        (click)="closeMatchDetails()"
+        aria-label="Cerrar detalles"
+        tabindex="0"
+      >
+        <svg class="close-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </button>
+
+      <div class="details-content">
+        <header class="details-header">
+          <div class="details-avatar">
+            <img 
+              *ngIf="selectedMatch.matched_user.photos?.length > 0"
+              [src]="getMainPhotoUrl(selectedMatch.matched_user.photos)"
+              [alt]="'Foto de ' + selectedMatch.matched_user.name"
+              class="details-avatar-image"
+            />
+            <div *ngIf="!selectedMatch.matched_user.photos?.length" class="details-avatar-placeholder">
+              <span class="avatar-initials">{{ getInitials(selectedMatch.matched_user.name) }}</span>
+            </div>
+          </div>
+
+          <div class="details-info">
+            <h2 id="match-details-title" class="details-name">{{ selectedMatch.matched_user.name }}</h2>
+            <div class="details-age">{{ selectedMatch.matched_user.age }} años</div>
+            <div class="details-location">{{ selectedMatch.matched_user.city }}</div>
+            
+            <!-- Compatibility Score -->
+            <div *ngIf="selectedMatch.voice_compatibility_score" class="details-compatibility">
+              <div class="compatibility-score" 
+                   [style.color]="getCompatibilityColor(selectedMatch.voice_compatibility_score)">
+                <div class="score-circle" [style.background-color]="getCompatibilityColor(selectedMatch.voice_compatibility_score)">
+                  {{ Math.round(selectedMatch.voice_compatibility_score) }}%
+                </div>
+                <span class="score-label">{{ getCompatibilityLabel(selectedMatch.voice_compatibility_score) }}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="details-body">
+          <!-- Full Bio -->
+          <div *ngIf="selectedMatch.matched_user.bio" class="details-bio">
+            <h3>Acerca de {{ selectedMatch.matched_user.name }}</h3>
+            <p class="bio-full-text">{{ selectedMatch.matched_user.bio }}</p>
+          </div>
+
+          <!-- Voice Profile -->
+          <div *ngIf="selectedMatch.voice_profile" class="details-voice">
+            <h3>Perfil de voz</h3>
+            <button 
+              class="play-voice-btn large"
+              (click)="playVoiceProfile(selectedMatch)"
+              aria-label="Escuchar muestra de voz"
+              tabindex="0"
+            >
+              <svg class="play-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span class="voice-text">Escuchar voz</span>
+            </button>
+          </div>
+        </section>
+
+        <footer class="details-actions">
+          <button 
+            class="details-action-btn chat-btn-large"
+            (click)="openMatchChat(selectedMatch.id)"
+            aria-label="Iniciar chat"
+            tabindex="0"
+          >
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            </svg>
+            Iniciar Chat
+          </button>
+
+          <button 
+            class="details-action-btn favorite-btn-large"
+            (click)="toggleFavorite(selectedMatch)"
+            [class.favorited]="selectedMatch.is_favorite"
+            [attr.aria-label]="selectedMatch.is_favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+            [attr.aria-pressed]="selectedMatch.is_favorite"
+            tabindex="0"
+          >
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 5.4 2.14 10.55 2.14c2.03 0 3.93.64 5.45 1.73V1h2v15.35zm0-3.69c-1.73-.66-3.6-1-5.45-1C5.58 16.66 4 14.47 4 12s1.58-4.66 2.55-6.66c1.85 0 3.72.34 5.45 1V17.66z"/>
+            </svg>
+            {{ selectedMatch.is_favorite ? 'Quitar Favorito' : 'Añadir Favorito' }}
+          </button>
+
+          <button 
+            class="details-action-btn report-btn"
+            (click)="reportMatch(selectedMatch)"
+            aria-label="Reportar usuario"
+            tabindex="0"
+          >
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            Reportar
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Reader Announcements -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true" role="status">
+    <div *ngFor="let announcement of announcements; trackBy: trackByAnnouncement">
+      {{ announcement }}
+    </div>
+  </div>
+</div>

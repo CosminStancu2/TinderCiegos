@@ -1,0 +1,21 @@
+{
+  "type": "service_account",
+  "project_id": "your-tinderciegos-project-id",
+  "private_key_id": "your-private-key-id",
+  "client_email": "your-service-account@your-project-id.iam.gserviceaccount.com",
+  "client_id": "your-client-id",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/jwks",
+  "client_secret": "your-client-secret",
+  "auth_uri": ["https://accounts.google.com/o/oauth2/v2/auth"],
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v2/certs",
+  "redirect_uris": ["http://localhost:4200/auth/callback"],
+  "javascript_origins": ["http://localhost:4200"],
+  "scope": [
+    "https://www.googleapis.com/auth/cloud.speech",
+    "https://www.googleapis.com/auth/texttospeech",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/userinfo.email"
+  ]
+}

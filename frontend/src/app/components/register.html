@@ -1,0 +1,209 @@
+<!-- Register Component -->
+
+<div class="register-container" role="main" aria-label="Registrarse">
+  <div class="register-card">
+    <header class="register-header">
+      <h1 class="app-title">TinderCiegos</h1>
+      <p class="app-subtitle">Crea tu cuenta</p>
+    </header>
+
+    <!-- Progress Steps -->
+    <div class="steps-indicator" role="progressbar" [attr.aria-valuenow]="currentStep" aria-valuemin="1" [attr.aria-valuemax]="totalSteps">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <span class="step-number">1</span>
+        <span class="step-label">Cuenta</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2">
+        <span class="step-number">2</span>
+        <span class="step-label">Información</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" [class.active]="currentStep >= 3">
+        <span class="step-number">3</span>
+        <span class="step-label">Preferencias</span>
+      </div>
+    </div>
+
+    <form class="register-form" (ngSubmit)="onSubmit()" #registerForm="ngForm">
+      
+      <!-- Step 1: Account -->
+      <div *ngIf="currentStep === 1" class="form-step">
+        <h2 class="step-title">{{ getStepTitle(1) }}</h2>
+        
+        <div class="form-group">
+          <label for="email" class="form-label">Correo electrónico</label>
+          <input 
+            type="email" 
+            id="email"
+            name="email"
+            [(ngModel)]="registerData.email"
+            required
+            email
+            class="form-input"
+            placeholder="tu@email.com"
+            tabindex="0"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Contraseña</label>
+          <div class="password-input-wrapper">
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              id="password"
+              name="password"
+              [(ngModel)]="registerData.password"
+              required
+              minlength="8"
+              class="form-input"
+              placeholder="Mínimo 8 caracteres"
+              tabindex="0"
+            />
+            <button 
+              type="button"
+              class="toggle-password"
+              (click)="togglePasswordVisibility()"
+              tabindex="0"
+            >
+              <svg *ngIf="!showPassword" viewBox="0 0 24 24" class="icon">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
+              </svg>
+              <svg *ngIf="showPassword" viewBox="0 0 24 24" class="icon">
+                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirmar contraseña</label>
+          <input 
+            type="password" 
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required
+            class="form-input"
+            placeholder="Repite tu contraseña"
+            tabindex="0"
+          />
+        </div>
+      </div>
+
+      <!-- Step 2: Personal Info -->
+      <div *ngIf="currentStep === 2" class="form-step">
+        <h2 class="step-title">{{ getStepTitle(2) }}</h2>
+        
+        <div class="form-group">
+          <label for="name" class="form-label">Nombre completo</label>
+          <input 
+            type="text" 
+            id="name"
+            name="name"
+            [(ngModel)]="registerData.name"
+            required
+            class="form-input"
+            placeholder="Tu nombre"
+            tabindex="0"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="birthDate" class="form-label">Fecha de nacimiento</label>
+          <input 
+            type="date" 
+            id="birthDate"
+            name="birth_date"
+            [(ngModel)]="registerData.birth_date"
+            required
+            class="form-input"
+            tabindex="0"
+          />
+          <p class="help-text">Debes tener al menos 18 años</p>
+        </div>
+
+        <div class="form-group">
+          <label for="gender" class="form-label">Género</label>
+          <select 
+            id="gender"
+            name="gender"
+            [(ngModel)]="registerData.gender"
+            required
+            class="form-input"
+            tabindex="0"
+          >
+            <option value="">Selecciona tu género</option>
+            <option value="male">Masculino</option>
+            <option value="female">Femenino</option>
+            <option value="other">Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 3: Preferences -->
+      <div *ngIf="currentStep === 3" class="form-step">
+        <h2 class="step-title">{{ getStepTitle(3) }}</h2>
+        
+        <div class="form-group">
+          <label for="lookingFor" class="form-label">¿Qué buscas?</label>
+          <select 
+            id="lookingFor"
+            name="looking_for"
+            [(ngModel)]="registerData.looking_for"
+            required
+            class="form-input"
+            tabindex="0"
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="men">Hombres</option>
+            <option value="women">Mujeres</option>
+            <option value="all">Todos</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="error-message" role="alert">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="form-actions">
+        <button 
+          *ngIf="currentStep > 1"
+          type="button"
+          class="back-btn"
+          (click)="previousStep()"
+          tabindex="0"
+        >
+          Atrás
+        </button>
+
+        <button 
+          type="button"
+          class="next-btn"
+          (click)="nextStep()"
+          [disabled]="isLoading"
+          tabindex="0"
+        >
+          <span *ngIf="currentStep < totalSteps">Siguiente</span>
+          <span *ngIf="currentStep === totalSteps && !isLoading">Crear Cuenta</span>
+          <span *ngIf="currentStep === totalSteps && isLoading">Creando...</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link">
+      <p>¿Ya tienes cuenta?</p>
+      <button 
+        class="login-btn"
+        (click)="goToLogin()"
+        tabindex="0"
+      >
+        Inicia sesión aquí
+      </button>
+    </div>
+  </div>
+</div>

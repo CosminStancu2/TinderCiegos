@@ -1,0 +1,124 @@
+<!-- Skip Links - Hidden but accessible to screen readers -->
+<nav class="skip-links" aria-label="Navegación rápida">
+  <a href="#main-content" class="skip-link">
+    Saltar al contenido principal
+  </a>
+  <a href="#main-navigation" class="skip-link">
+    Saltar al menú de navegación
+  </a>
+</nav>
+
+<!-- Main Navigation -->
+<nav 
+  class="main-nav" 
+  id="main-navigation"
+  role="navigation" 
+  aria-label="Navegación principal"
+  [attr.aria-open]="isMenuOpen"
+>
+  <!-- Nav Header -->
+  <div class="nav-header">
+    <button 
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-controls="nav-menu"
+      aria-label="Abrir menú de navegación"
+    >
+      <svg *ngIf="!isMenuOpen" class="menu-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+      </svg>
+      <svg *ngIf="isMenuOpen" class="menu-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+      </svg>
+      <span class="menu-text">{{ isMenuOpen ? 'Cerrar' : 'Menú' }}</span>
+    </button>
+
+    <div class="nav-brand">
+      <h1 class="brand-name">TinderCiegos</h1>
+    </div>
+
+    <!-- Voice Command Button -->
+    <button 
+      class="voice-toggle"
+      (click)="toggleVoiceListening()"
+      [class.listening]="isVoiceListening"
+      [attr.aria-pressed]="isVoiceListening"
+      aria-label="Activar comando de voz"
+    >
+      <svg class="voice-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <ul 
+    id="nav-menu"
+    class="nav-menu"
+    role="menubar"
+    [class.open]="isMenuOpen"
+    [attr.aria-hidden]="!isMenuOpen"
+  >
+    <li 
+      *ngFor="let item of navItems; let i = index" 
+      role="none"
+      class="nav-item"
+      [class.active]="currentRoute === item.route"
+    >
+      <a 
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{exact: item.route === '/discover'}"
+        role="menuitem"
+        [attr.aria-current]="currentRoute === item.route ? 'page' : null"
+        (click)="closeMenu()"
+        [attr.aria-label]="item.label + (item.shortcut ? ', acceso rápido ' + item.shortcut : '')"
+        tabindex="-1"
+      >
+        <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path [attr.d]="getIconPath(item.icon)"/>
+        </svg>
+        <span class="nav-label">{{ item.label }}</span>
+        <kbd *ngIf="item.shortcut" class="nav-shortcut" aria-hidden="true">
+          {{ item.shortcut }}
+        </kbd>
+      </a>
+    </li>
+  </ul>
+
+  <!-- Keyboard Shortcuts Help -->
+  <div class="nav-footer" *ngIf="isMenuOpen">
+    <p class="shortcuts-hint">
+      <strong>Atajos de teclado:</strong>
+      <span>Ctrl+1 a Ctrl+5 para navegar</span>
+    </p>
+  </div>
+</nav>
+
+<!-- Backdrop for mobile -->
+<div 
+  class="nav-backdrop"
+  *ngIf="isMenuOpen"
+  (click)="closeMenu()"
+  aria-hidden="true"
+></div>
+
+<!-- Voice Listening Indicator -->
+<div 
+  class="voice-indicator"
+  *ngIf="isVoiceListening"
+  role="status"
+  aria-live="assertive"
+  aria-atomic="true"
+>
+  <div class="voice-pulse"></div>
+  <span>Escuchando...</span>
+  <button 
+    class="voice-stop"
+    (click)="toggleVoiceListening()"
+    aria-label="Detener escucha"
+  >
+    Detener
+  </button>
+</div>

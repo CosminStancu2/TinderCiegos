@@ -1,0 +1,193 @@
+<!-- Voice Profile Recorder Component - Voice-First Recording Interface -->
+
+<div *ngIf="isVisible" class="voice-recorder-overlay" role="dialog" aria-modal="true" aria-labelledby="recorder-title">
+  <div class="voice-recorder-modal">
+    <!-- Header -->
+    <header class="recorder-header">
+      <button 
+        class="close-btn"
+        (click)="cancelRecording()"
+        [disabled]="isRecording || isProcessing"
+        [attr.aria-label]="isRecording ? 'Detener grabación primero' : 'Cerrar grabador'"
+        tabindex="0"
+      >
+        <svg class="close-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </button>
+
+      <div class="header-content">
+        <h1 id="recorder-title" class="recorder-title">Grabar Perfil de Voz</h1>
+        <div class="recorder-status" role="status" aria-live="polite">
+          <span class="status-text">{{ getRecordingStatus() }}</span>
+          <div *ngIf="isRecording" class="status-indicator recording"></div>
+          <div *ngIf="isProcessing" class="status-indicator processing"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="recorder-content">
+      <!-- Recording Visualizer -->
+      <section class="visualizer-section">
+        <div class="visualizer-container">
+          <!-- Frequency Bars -->
+          <div class="frequency-bars" role="img" aria-label="Visualización de frecuencia de voz">
+            <div 
+              *ngFor="let bar of frequencyData; trackBy: trackByBarIndex; let i = index"
+              class="frequency-bar"
+              [style.height]="getBarHeight(bar) + '%'"
+              [attr.aria-label]="'Frecuencia ' + (i + 1) + ': ' + Math.round(bar) + ' decibeles'"
+            >
+              <div class="bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- Central Recording Indicator -->
+          <div class="recording-indicator-center" 
+               [class.recording]="isRecording"
+               [class.processing]="isProcessing"
+               role="status"
+               aria-live="polite">
+            <div class="indicator-circle">
+              <svg class="indicator-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path *ngIf="!isRecording && !isProcessing" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path *ngIf="!isRecording && !isProcessing" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 2.76 2.24 5 5 5s5-2.24 5-5h2z"/>
+                <path *ngIf="isRecording" d="M12 17c-3.31 0-6-2.69-6-6V3h2v8c0 2.21 1.79 4 4 4s4-1.79 4-4V3h2v8c0 3.31-2.69 6-6 6z"/>
+                <path *ngIf="isProcessing" d="M21 19c0 .55-.45 1-1 1H4c-.55 0-1-.45-1-1s.45-1 1-1h16c.55 0 1 .45 1 1z"/>
+                <path *ngIf="isProcessing" d="M21 19c0 .55-.45 1-1 1H4c-.55 0-1-.45-1-1s.45-1 1-1h16c.55 0 1 .45 1 1z"/>
+              </svg>
+            </div>
+            <div class="pulse-ring" *ngIf="isRecording"></div>
+          </div>
+        </div>
+
+        <!-- Time Display -->
+        <div class="time-display">
+          <div class="time-elapsed" role="timer" aria-live="polite">
+            <span class="time-value">{{ formatTime(recordingDuration) }}</span>
+            <span class="time-label">tiempo</span>
+          </div>
+          
+          <div class="progress-bar">
+            <div class="progress-fill" 
+                 [style.width]="recordingProgress + '%'"
+                 role="progressbar"
+                 [attr.aria-valuenow]="recordingDuration"
+                 [attr.aria-valuemin]="0"
+                 [attr.aria-valuemax]="maxDuration"
+                 [attr.aria-label]="'Progreso: ' + Math.round(recordingProgress) + '%'"></div>
+          </div>
+
+          <div class="time-limit">
+            <span class="limit-text">Máximo: {{ formatTime(maxDuration) }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions -->
+      <section class="instructions-section">
+        <h2 class="instructions-title">Instrucciones de grabación</h2>
+        
+        <div class="instruction-list">
+          <div class="instruction-item">
+            <div class="instruction-icon">🎤</div>
+            <div class="instruction-text">
+              <h3>Presiona el botón para empezar</h3>
+              <p>Usa un tono natural y habla claramente</p>
+            </div>
+          </div>
+
+          <div class="instruction-item">
+            <div class="instruction-icon">📝</div>
+            <div class="instruction-text">
+              <h3>Qué decir</h3>
+              <p>Preséntate, describe tu personalidad, qué te gusta hacer, y qué buscas en TinderCiegos. Sé tú mismo!</p>
+            </div>
+          </div>
+
+          <div class="instruction-item">
+            <div class="instruction-icon">⏱</div>
+            <div class="instruction-text">
+              <h3>Duración recomendada</h3>
+              <p>Graba entre 30 segundos y 2 minutos para una buena muestra de voz</p>
+            </div>
+          </div>
+
+          <div class="instruction-item">
+            <div class="instruction-icon">🎯</div>
+            <div class="instruction-text">
+              <h3>Entorno tranquilo</h3>
+              <p>Busca un lugar sin ruido para mejor calidad de audio</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips for blind users -->
+        <div class="accessibility-tips" role="complementary" aria-label="Consejos de accesibilidad">
+          <h3 class="tips-title">Consejos para usuarios ciegos:</h3>
+          <ul class="tips-list">
+            <li>El botón de grabación tiene feedback táctil y sonoro cuando lo presionas</li>
+            <li>Se anunciará el tiempo restante cada 30 segundos</li>
+            <li>Puedes usar comandos de voz: "Iniciar grabación", "Detener grabación", "Cancelar"</li>
+            <li>El nivel del audio se anunciará en tiempo real</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Voice Commands Help -->
+      <section class="voice-commands-section">
+        <h3 class="commands-title">Comandos de voz disponibles:</h3>
+        <div class="commands-grid">
+          <div class="command-item" role="button" tabindex="0" (click)="announceCommand('Iniciar grabación')">
+            <code class="command-text">"Iniciar grabación"</code>
+          </div>
+          <div class="command-item" role="button" tabindex="0" (click)="announceCommand('Detener grabación')">
+            <code class="command-text">"Detener grabación"</code>
+          </div>
+          <div class="command-item" role="button" tabindex="0" (click)="announceCommand('Cancelar grabación')">
+            <code class="command-text">"Cancelar"</code>
+          </div>
+          <div class="command-item" role="button" tabindex="0" (click)="announceCommand('Cerrar grabador')">
+            <code class="command-text">"Cerrar grabador"</code>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Action Buttons -->
+    <footer class="recorder-actions">
+      <button 
+        class="action-btn cancel-btn"
+        (click)="cancelRecording()"
+        [disabled]="isRecording || isProcessing"
+        [attr.aria-label]="isRecording ? 'Detener primero' : 'Cancelar'"
+        tabindex="0"
+      >
+        <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+        <span class="btn-text">Cancelar</span>
+      </button>
+
+      <button 
+        class="action-btn record-btn"
+        [class.recording]="isRecording"
+        [class.processing]="isProcessing"
+        [disabled]="isProcessing"
+        (click)="toggleRecording()"
+        [attr.aria-label]="isRecording ? 'Detener grabación' : 'Comenzar grabación'"
+        [attr.aria-pressed]="isRecording"
+        tabindex="0"
+      >
+        <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path *ngIf="!isRecording" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+          <path *ngIf="!isRecording" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 2.76 2.24 5 5 5s5-2.24 5-5h2z"/>
+          <path *ngIf="isRecording" d="M12 17c-3.31 0-6-2.69-6-6V3h2v8c0 2.21 1.79 4 4 4s4-1.79 4-4V3h2v8c0 3.31-2.69 6-6 6z"/>
+          <path *ngIf="isRecording" d="M12 17c-3.31 0-6-2.69-6-6V3h2v8c0 2.21 1.79 4 4 4s4-1.79 4-4V3h2v8c0 3.31-2.69 6-6 6z"/>
+        </svg>
+        <span class="btn-text">{{ isRecording ? 'Detener' : 'Comenzar' }}</span>
+      </button>
+    </footer>
+  </div>
+</div>

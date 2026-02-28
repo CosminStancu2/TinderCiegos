@@ -1,0 +1,70 @@
+===================================
+TINDER CIEGOS - INSTRUCCIONES
+===================================
+
+REQUISITOS:
+- Node.js 18+ instalado
+- MySQL 8.0 instalado y corriendo
+- npm o yarn
+
+===================================
+ARRANCAR LA APLICACIÓN
+===================================
+
+IMPORTANTE: Se requiere iniciar el BACKEND primero y luego el FRONTEND.
+
+PASO 1 - BACKEND:
+------------------
+1. Abrir una terminal
+2. cd backend
+3. npm install (a veces no es necesario)
+4. npm run dev      (arrancar el servidor - puerto 3000)
+
+
+PASO 2 - FRONTEND:
+--------------------
+1. Abrir una NUEVA terminal (dejar el backend corriendo)
+2. cd frontend
+3. npm install (a veces no es necesario)
+4. npm start
+
+
+PASO 3 - ABRIR LA APP:
+------------------------
+1. Abrir el navegador
+2. Ir a http://localhost:4200
+
+
+===================================
+USO DE LA APP
+===================================
+
+NAVEGACIÓN CON TECLADO:
+- Ctrl+1: Descubrir perfiles
+- Ctrl+2: Matches/Mensajes
+- Ctrl+3: Mi Perfil
+- Ctrl+4: Perfil de Voz
+- Ctrl+5: Configuración de Accesibilidad
+- F1: Ver todos los comandos disponibles
+- Escape: Cancelar/Salir
+
+COMANDOS DE VOZ (requiere micrófono conectado):
+- "ir a perfil" - Ir a mi perfil
+- "ir a descubrir" - Ver perfiles
+- "ir a matches" - Ver mensajes
+- "me gusta" - Dar like al perfil
+- "no me gusta" - Pasar al siguiente
+- "super like" - Destacar perfil
+- "reproducir voz" - Escuchar bio de voz
+- "ayuda" - Lista de comandos disponibles
+
+===================================
+MODO DEMO
+===================================
+
+La app incluye datos de demostración:
+- Tu perfil: María García (se carga automáticamente)
+- 5 perfiles de ejemplo en Descubrir
+- Matches y chats de ejemplo
+
+No necesitas crear cuenta para probar la app.

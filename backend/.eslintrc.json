@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "target": "^https?://localhost:3000/api/.*",
+      "phase": "request",
+      "config": {
+        "headers": {
+          "X-Accessibility-Enabled": "true",
+          "X-Screen-Reader-Compatible": "true",
+          "X-Voice-Interface-Supported": "true"
+        }
+      }
+    }
+  ]
+}

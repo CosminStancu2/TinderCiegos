@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                        String                    @id @default(uuid())
+  email                     String                    @unique
+  password                  String
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+  
+  profile                   UserProfile?
+  voiceProfile              VoiceProfile?
+  accessibilityPreference   AccessibilityPreference?
+  voiceCommands             VoiceCommand[]
+  accessibilitySessions     AccessibilitySession[]
+  voiceAnalyticsUser1       VoiceMatchingAnalytics[]  @relation("VoiceAnalyticsUser1")
+  voiceAnalyticsUser2       VoiceMatchingAnalytics[]  @relation("VoiceAnalyticsUser2")
+  matchesUser1              Match[]                   @relation("User1Matches")
+  matchesUser2              Match[]                   @relation("User2Matches")
+  sentMessages              Message[]                 @relation("SentMessages")
+  
+  @@map("users")
+}
+
+model UserProfile {
+  id          String    @id @default(uuid())
+  userId      String    @unique
+  name        String
+  age         Int
+  gender      Gender
+  preferences Json
+  bio         String?
+  location    String?
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photos              ProfilePhoto[]
+  audioDescriptions   AudioDescription[]
+  
+  @@map("user_profiles")
+}
+
+model VoiceProfile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  audioData   Bytes
+  voicePrint  String
+  isVerified  Boolean @default(false)
+  createdAt   DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("voice_profiles")
+}
+
+model Match {
+  id        String     @id @default(uuid())
+  user1Id   String
+  user2Id   String
+  status    MatchStatus @default(PENDING)
+  voiceCompatibilityScore Float?
+  createdAt DateTime   @default(now())
+  
+  user1 User @relation("User1Matches", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("User2Matches", fields: [user2Id], references: [id], onDelete: Cascade)
+  messages Message[]
+  
+  @@unique([user1Id, user2Id])
+  @@map("matches")
+}
+
+model Message {
+  id         String      @id @default(uuid())
+  matchId    String
+  senderId   String
+  content    String
+  messageType MessageType @default(TEXT)
+  voiceData  Bytes?
+  createdAt DateTime    @default(now())
+  
+  match    Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender   User   @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  @@map("messages")
+}
+
+model ProfilePhoto {
+  id       String @id @default(uuid())
+  profileId String
+  photoUrl String
+  isMain   Boolean @default(false)
+  createdAt DateTime @default(now())
+  
+  profile UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  @@map("profile_photos")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  @@map("notifications")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum MatchStatus {
+  PENDING
+  MATCHED
+  REJECTED
+}
+
+enum MessageType {
+  TEXT
+  VOICE
+}
+
+// Accessibility Models
+model AccessibilityPreference {
+  id                        String   @id @default(uuid())
+  userId                    String   @unique
+  screenReader              String   @default("auto") // voiceover, talkback, jaws, nvda, auto
+  voiceSpeed                Float    @default(1.0) // 0.5 to 2.0
+  voicePitch                Float    @default(1.0) // 0.5 to 2.0
+  brailleDisplay            Boolean  @default(false)
+  hapticFeedback           Boolean  @default(true)
+  audioCues                Boolean  @default(true)
+  keyboardNavigation        Boolean  @default(true)
+  voiceCommands            Boolean  @default(true)
+  highContrastMode         Boolean  @default(false)
+  largeTextMode            Boolean  @default(false)
+  preferredLanguage        String   @default("es")
+  voiceGender              VoiceGender @default(NEUTRAL)
+  autoPlayDescriptions     Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("accessibility_preferences")
+}
+
+model AudioDescription {
+  id              String             @id @default(uuid())
+  profileId       String
+  descriptionType AudioDescriptionType
+  audioUrl        String
+  durationSeconds Int?
+  transcript      String?
+  isAiGenerated   Boolean @default(true)
+  language        String @default("es")
+  createdAt       DateTime @default(now())
+  
+  profile UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  @@map("audio_descriptions")
+}
+
+model VoiceCommand {
+  id            String   @id @default(uuid())
+  userId        String
+  commandPhrase String
+  action        String
+  parameters    Json?
+  isCustom      Boolean  @default(false)
+  successCount  Int      @default(0)
+  failureCount  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("voice_commands")
+}
+
+model VoiceMatchingAnalytics {
+  id                     String   @id @default(uuid())
+  user1Id                 String
+  user2Id                 String
+  voiceCompatibilityScore Float?   // 0.00 to 100.00
+  speakingStyleMatch      Float?
+  accentCompatibility     Float?
+  conversationRhythmMatch Float?
+  analyzedAt              DateTime @default(now())
+  
+  user1 User @relation("VoiceAnalyticsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("VoiceAnalyticsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+  
+  @@unique([user1Id, user2Id])
+  @@map("voice_matching_analytics")
+}
+
+model AccessibilitySession {
+  id                        String                @id @default(uuid())
+  userId                    String
+  sessionStart              DateTime              @default(now())
+  sessionEnd                DateTime?
+  interfaceMode             AccessibilityInterfaceMode
+  voiceCommandsUsed         Int      @default(0)
+  keyboardShortcutsUsed     Int      @default(0)
+  screenReaderAnnouncements Int      @default(0)
+  hapticFeedbackCount       Int      @default(0)
+  userSatisfactionRating    Int?
+  feedback                  String?
+  deviceType                String?
+  createdAt                 DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("accessibility_sessions")
+}
+
+// Enums for accessibility
+enum VoiceGender {
+  MALE
+  FEMALE
+  NEUTRAL
+}
+
+enum AudioDescriptionType {
+  PERSONAL
+  INTERESTS
+  LIFESTYLE
+  VOICE_PROFILE
+}
+
+enum AccessibilityInterfaceMode {
+  VOICE
+  SCREEN_READER
+  BRAILLE
+  KEYBOARD
+  MIXED
+}

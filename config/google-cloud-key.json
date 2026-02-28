@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "tinderciegos-demo",
+  "private_key_id": "demo-key-id",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKB\nxeSS+D6mJLTd9G5A5D9O4J8v7Kp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQj\nQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZG\nt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7\nMzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQ\nmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4s\nL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7Mz\nLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8\nh6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQ\njQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4s\nL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzL\np9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h\n6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFf\nQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZGt4sL3tFfQjQmQ8h6N7MzLp9ZG\n-----END PRIVATE KEY-----\n",
+  "client_email": "voice-service@tinderciegos-demo.iam.gserviceaccount.com",
+  "client_id": "123456789012345678901",
+  "auth_uri": "https://accounts.google.com/o/oauth2/v2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v2/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/voice-service%40tinderciegos-demo.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

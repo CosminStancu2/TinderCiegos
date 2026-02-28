@@ -1,0 +1,186 @@
+<!-- Discover Component - Swipe Interface for Dating -->
+
+<div class="discover-container" role="application" aria-label="Descubrir perfiles">
+  
+  <!-- Loading State -->
+  <div *ngIf="isLoading && profiles.length === 0" class="loading-container" role="status" aria-live="polite">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <p class="loading-text">Cargando perfiles cercanos...</p>
+  </div>
+
+  <!-- No Profiles State -->
+  <div *ngIf="!isLoading && profiles.length === 0" class="empty-container" role="status" aria-live="polite">
+    <div class="empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+    </div>
+    <h2 class="empty-title">No hay perfiles cercanos</h2>
+    <p class="empty-text">Pronto habrá más personas cerca de ti</p>
+    <button 
+      class="refresh-btn-large"
+      (click)="loadProfiles()"
+      aria-label="Actualizar perfiles"
+      tabindex="0"
+    >
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Profile Cards -->
+  <div *ngIf="currentProfile" class="profile-card-container" [class.swipe-left]="swipeDirection === 'left'" [class.swipe-right]="swipeDirection === 'right'">
+    
+    <!-- Profile Card -->
+    <article 
+      class="profile-card"
+      role="article"
+      [attr.aria-label]="currentProfile.name + ', ' + currentProfile.age + ' años'"
+      tabindex="0"
+    >
+      <!-- Profile Image -->
+      <div class="profile-image-container">
+        <img 
+          *ngIf="getMainPhoto()"
+          [src]="getMainPhoto()" 
+          [alt]="'Foto de ' + currentProfile.name"
+          class="profile-image"
+        />
+        <div *ngIf="!getMainPhoto()" class="profile-image-placeholder">
+          <span class="profile-initials">{{ currentProfile.name.charAt(0) }}</span>
+        </div>
+
+        <!-- Compatibility Badge -->
+        <div 
+          *ngIf="currentProfile.compatibilityScore" 
+          class="compatibility-badge"
+          [style.background-color]="getCompatibilityColor()"
+          role="status"
+          aria-label="Compatibilidad vocal: {{ currentProfile.compatibilityScore }}%"
+        >
+          <svg class="compatibility-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <span>{{ currentProfile.compatibilityScore | number:'1.0-0' }}%</span>
+        </div>
+      </div>
+
+      <!-- Profile Info -->
+      <div class="profile-info">
+        <div class="profile-header">
+          <h2 class="profile-name">
+            {{ currentProfile.name }}
+            <span class="profile-age">, {{ currentProfile.age }}</span>
+          </h2>
+        </div>
+
+        <p *ngIf="currentProfile.location" class="profile-location">
+          <svg class="location-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          {{ currentProfile.location }}
+        </p>
+
+        <p *ngIf="currentProfile.bio" class="profile-bio">
+          {{ currentProfile.bio }}
+        </p>
+
+        <!-- Voice Profile Indicator -->
+        <div *ngIf="currentProfile.voiceProfile" class="voice-indicator" role="status">
+          <svg class="voice-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <span>Perfil de voz disponible</span>
+        </div>
+      </div>
+
+      <!-- Audio Controls -->
+      <div class="audio-controls" role="group" aria-label="Controles de audio">
+        <button 
+          class="audio-control-btn"
+          [class.playing]="isPlayingVoice"
+          (click)="playVoiceBio()"
+          [disabled]="!currentProfile.voiceProfile?.audioUrl"
+          [attr.aria-label]="isPlayingVoice ? 'Detener voz' : 'Reproducir voz'"
+          tabindex="0"
+        >
+          <svg *ngIf="!isPlayingVoice" class="control-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <svg *ngIf="isPlayingVoice" class="control-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 6h12v12H6z"/>
+          </svg>
+          <span class="control-label">{{ isPlayingVoice ? 'Detener' : 'Voz' }}</span>
+        </button>
+
+        <button 
+          class="audio-control-btn"
+          [class.playing]="isPlayingDescription"
+          (click)="playAudioDescription()"
+          [disabled]="!currentProfile.audioDescription?.audioUrl"
+          [attr.aria-label]="isPlayingDescription ? 'Detener descripción' : 'Reproducir descripción'"
+          tabindex="0"
+        >
+          <svg *ngIf="!isPlayingDescription" class="control-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+          </svg>
+          <svg *ngIf="isPlayingDescription" class="control-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 6h12v12H6z"/>
+          </svg>
+          <span class="control-label">{{ isPlayingDescription ? 'Detener' : 'Descripción' }}</span>
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Action Buttons -->
+  <div *ngIf="currentProfile" class="action-buttons" role="group" aria-label="Acciones de perfil">
+    <button 
+      class="action-btn pass-btn"
+      (click)="passProfile()"
+      [disabled]="isProcessingAction"
+      aria-label="Pasar perfil"
+      tabindex="0"
+    >
+      <svg class="action-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+      </svg>
+    </button>
+
+    <button 
+      class="action-btn like-btn"
+      (click)="likeProfile()"
+      [disabled]="isProcessingAction"
+      aria-label="Me gusta"
+      tabindex="0"
+    >
+      <svg class="action-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Progress Indicator -->
+  <div *ngIf="profiles.length > 0" class="progress-indicator" role="status" aria-live="polite">
+    <span class="progress-text">
+      Perfil {{ currentProfileIndex + 1 }} de {{ profiles.length }}
+    </span>
+    <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="currentProfileIndex + 1" aria-valuemin="1" [attr.aria-valuemax]="profiles.length">
+      <div 
+        class="progress-fill" 
+        [style.width.%]="((currentProfileIndex + 1) / profiles.length) * 100"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-message" role="alert" aria-live="assertive">
+    {{ errorMessage }}
+    <button (click)="errorMessage = ''" aria-label="Cerrar mensaje" tabindex="0">✕</button>
+  </div>
+
+  <!-- Accessibility Live Region -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true" role="status"></div>
+</div>

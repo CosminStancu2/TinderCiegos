@@ -1,0 +1,290 @@
+<!-- Chat Interface Component - Voice-First Chat for Blind Users -->
+
+<div class="chat-container" role="application" aria-label="Chat con {{ matchName }}">
+  <!-- Chat Header -->
+  <header class="chat-header" role="banner">
+    <button 
+      class="back-button"
+      (click)="close()"
+      aria-label="Volver a la lista de chats"
+      tabindex="0"
+    >
+      <svg class="back-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+
+    <div class="chat-info">
+      <h2 class="contact-name" aria-label="Chat con {{ matchName }}">{{ matchName }}</h2>
+      <div class="status-indicator" 
+           [attr.aria-label]="`Estado del chat: ${getVoiceControlStatus()}`"
+           [class.recording]="isRecording"
+           [class.sending]="isSending">
+        <span class="status-text">{{ getVoiceControlStatus() }}</span>
+      </div>
+    </div>
+
+    <div class="chat-controls">
+      <button 
+        class="mode-toggle"
+        (click)="toggleVoiceMode()"
+        [attr.aria-pressed]="isVoiceMode"
+        [attr.aria-label]="`Modo ${isVoiceMode ? 'voz' : 'texto'} activado`"
+        tabindex="0"
+      >
+        <svg class="mode-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path *ngIf="isVoiceMode" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+          <path *ngIf="!isVoiceMode" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Messages Container -->
+  <main class="messages-container" role="log" aria-live="polite" aria-label="Mensajes del chat">
+    <div class="messages-list" #messagesList>
+      <!-- Loading State -->
+      <div *ngIf="messages.length === 0" class="loading-messages">
+        <p aria-label="Cargando mensajes">Cargando mensajes...</p>
+      </div>
+
+      <!-- Messages -->
+      <div 
+        *ngFor="let message of messages; trackBy: trackByMessageId"
+        class="message"
+        [class.own-message]="isOwnMessage(message)"
+        [class.voice-message]="isVoiceMessage(message)"
+        [class.unread]="isUnread(message)"
+        role="article"
+        [attr.aria-label]="getMessageLabel(message)"
+      >
+        <div class="message-bubble">
+          <!-- Message Content -->
+          <div class="message-content">
+            <!-- Voice Message -->
+            <div *ngIf="isVoiceMessage(message)" class="voice-message-content">
+              <button 
+                class="play-voice-btn"
+                (click)="playVoiceMessage(message)"
+                [attr.aria-label]="`Reproducir mensaje de voz de ${message.sender_name}`"
+                tabindex="0"
+              >
+                <svg class="play-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span class="duration">{{ message.duration }}s</span>
+              </button>
+
+              <div *ngIf="message.transcription" class="transcription">
+                <p class="transcription-text">{{ message.transcription }}</p>
+                <span class="transcription-label" aria-label="Transcripción disponible">Transcripción</span>
+              </div>
+            </div>
+
+            <!-- Text Message -->
+            <div *ngIf="!isVoiceMessage(message)" class="text-message-content">
+              <p class="message-text">{{ message.content }}</p>
+            </div>
+          </div>
+
+          <!-- Message Metadata -->
+          <div class="message-metadata">
+            <span class="message-time" aria-label="Enviado {{ formatMessageTime(message.created_at) }}">
+              {{ formatMessageTime(message.created_at) }}
+            </span>
+            
+            <div class="message-actions">
+              <!-- Text to Speech -->
+              <button 
+                *ngIf="!isVoiceMessage(message)"
+                class="tts-btn"
+                (click)="convertTextToSpeech(message)"
+                [attr.aria-label]="`Convertir a voz: ${message.content}`"
+                tabindex="0"
+              >
+                <svg class="tts-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                </svg>
+              </button>
+
+              <!-- Delete Message -->
+              <button 
+                *ngIf="isOwnMessage(message)"
+                class="delete-btn"
+                (click)="deleteMessage(message.id)"
+                [attr.aria-label]="`Eliminar mensaje`"
+                tabindex="0"
+              >
+                <svg class="delete-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unread Indicator -->
+        <div *ngIf="isUnread(message)" class="unread-indicator" aria-hidden="true">
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Message Input -->
+  <footer class="message-input-container" role="form" aria-label="Enviar mensaje">
+    <!-- Voice Controls -->
+    <div *ngIf="isVoiceMode" class="voice-input-section">
+      <button 
+        class="voice-record-btn"
+        (click)="startVoiceRecording()"
+        [disabled]="isRecording || isSending"
+        [attr.aria-label]="isRecording ? 'Detener grabación' : 'Grabar mensaje de voz'"
+        [attr.aria-pressed]="isRecording"
+        tabindex="0"
+      >
+        <svg class="mic-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 2.76 2.24 5 5 5s5-2.24 5-5h2z"/>
+        </svg>
+        <span class="record-text">{{ isRecording ? 'Detener' : 'Grabar' }}</span>
+      </button>
+
+      <div *ngIf="isRecording" class="recording-indicator" role="status" aria-live="polite">
+        <div class="pulse-animation"></div>
+        <span class="recording-text">Grabando...</span>
+      </div>
+
+      <!-- Quick Replies Button -->
+      <button 
+        class="quick-replies-toggle"
+        (click)="toggleQuickReplies()"
+        [attr.aria-expanded]="showQuickReplies"
+        aria-label="Respuestas rápidas"
+        tabindex="0"
+      >
+        <svg class="quick-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+        </svg>
+        <span>Respuestas</span>
+      </button>
+
+      <!-- Quick Replies Panel -->
+      <div *ngIf="showQuickReplies" class="quick-replies-panel" role="list" aria-label="Selecciona una respuesta">
+        <button 
+          *ngFor="let reply of quickReplies"
+          class="quick-reply-btn"
+          (click)="sendQuickReply(reply)"
+          role="listitem"
+          [attr.aria-label]="'Enviar: ' + reply"
+          tabindex="0"
+        >
+          {{ reply }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Text Input -->
+    <div *ngIf="!isVoiceMode" class="text-input-section">
+      <div class="input-wrapper">
+        <input 
+          #messageInput
+          type="text"
+          class="message-input"
+          [placeholder]="getInputPlaceholder()"
+          [(ngModel)]="newMessage"
+          (keyup.enter)="sendTextMessage()"
+          [disabled]="isSending || isDictating"
+          aria-label="Escribe tu mensaje aquí"
+          autocomplete="off"
+          tabindex="0"
+        />
+
+        <!-- Dictate Button -->
+        <button 
+          class="dictate-btn"
+          (click)="toggleDictation()"
+          [class.active]="isDictating"
+          [disabled]="isSending"
+          [attr.aria-label]="isDictating ? 'Detener dictate' : 'Dictar mensaje'"
+          [attr.aria-pressed]="isDictating"
+          tabindex="0"
+        >
+          <svg class="dictate-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path *ngIf="!isDictating" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path *ngIf="!isDictating" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            <path *ngIf="isDictating" d="M3 3h18v18H3V3zm16 16V5H5v14h14z"/>
+            <path *ngIf="isDictating" d="M7 7h10v10H7V7z"/>
+          </svg>
+          <span class="dictate-text">{{ isDictating ? 'Detener' : 'Dictar' }}</span>
+        </button>
+
+        <button 
+          class="send-btn"
+          (click)="sendTextMessage()"
+          [disabled]="!newMessage.trim() || isSending"
+          [attr.aria-label]="newMessage.trim() ? `Enviar: ${newMessage}` : 'Campo vacío'"
+          tabindex="0"
+        >
+          <svg class="send-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div *ngIf="isSending" class="sending-indicator" role="status" aria-live="polite">
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="sending-text">Enviando...</span>
+      </div>
+    </div>
+
+    <!-- Voice Commands Help -->
+    <div class="voice-commands-help">
+      <button 
+        class="help-toggle"
+        (click)="toggleVoiceHelp = !toggleVoiceHelp"
+        [attr.aria-expanded]="toggleVoiceHelp"
+        aria-label="Comandos de voz disponibles"
+        tabindex="0"
+      >
+        <svg class="help-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+        </svg>
+      </button>
+
+      <div *ngIf="toggleVoiceHelp" class="commands-list" role="list">
+        <div class="command-item" role="listitem">
+          <kbd>"Enviar mensaje"</kbd>
+          <span>Enviar mensaje escrito</span>
+        </div>
+        <div class="command-item" role="listitem">
+          <kbd>"Mensaje de voz"</kbd>
+          <span>Iniciar grabación de voz</span>
+        </div>
+        <div class="command-item" role="listitem">
+          <kbd>"Leer mensajes"</kbd>
+          <span>Leer mensajes no leídos</span>
+        </div>
+        <div class="command-item" role="listitem">
+          <kbd>"Cambiar modo"</kbd>
+          <span>Alternar voz/texto</span>
+        </div>
+        <div class="command-item" role="listitem">
+          <kbd>"Cerrar chat"</kbd>
+          <span>Cerrar conversación</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Screen Reader Announcements -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true" role="status">
+    <div *ngFor="let announcement of screenReaderAnnouncements; trackBy: trackByAnnouncement">
+      {{ announcement }}
+    </div>
+  </div>
+</div>

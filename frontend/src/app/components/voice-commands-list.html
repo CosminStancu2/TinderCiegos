@@ -1,0 +1,98 @@
+<!-- Voice Commands List Component -->
+
+<div class="commands-container" role="main" aria-label="Lista de comandos de voz">
+  
+  <!-- Header -->
+  <header class="commands-header">
+    <button 
+      class="back-button"
+      (click)="goBack()"
+      aria-label="Volver"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+    <h1 class="commands-title">Comandos de Voz</h1>
+  </header>
+
+  <!-- Introduction -->
+  <div class="commands-intro" role="note">
+    <p>🎤 Usa los siguientes comandos para navegar y usar la app sin necesidad de usar la pantalla.</p>
+    <p>Simplemente presiona el botón de micrófono y di el comando.</p>
+  </div>
+
+  <!-- Speak All Button -->
+  <button 
+    class="speak-all-btn"
+    (click)="speakAllCommands()"
+    aria-label="Escuchar todos los comandos"
+  >
+    <span class="btn-icon">🔊</span>
+    <span class="btn-text">Escuchar todos los comandos</span>
+  </button>
+
+  <!-- Commands Categories -->
+  <div class="commands-list" role="list">
+    <div 
+      *ngFor="let category of commands" 
+      class="command-category"
+      role="listitem"
+    >
+      <!-- Category Header -->
+      <button 
+        class="category-header"
+        (click)="toggleCategory(category.category)"
+        [attr.aria-expanded]="expandedCategory === category.category"
+        [attr.aria-controls]="'category-' + category.category"
+      >
+        <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+        <span class="category-name">{{ category.category }}</span>
+        <span class="category-count">({{ category.commands.length }})</span>
+        <svg 
+          class="expand-icon" 
+          [class.expanded]="expandedCategory === category.category"
+          viewBox="0 0 24 24" 
+          aria-hidden="true"
+        >
+          <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+        </svg>
+      </button>
+
+      <!-- Category Commands -->
+      <div 
+        *ngIf="expandedCategory === category.category" 
+        [id]="'category-' + category.category"
+        class="category-commands"
+        role="list"
+      >
+        <button 
+          *ngFor="let cmd of category.commands"
+          class="command-item"
+          (click)="speakCommand(cmd.phrase, cmd.description)"
+          [class.speaking]="isSpeaking"
+          role="listitem"
+          [attr.aria-label]="cmd.phrase + ': ' + cmd.description"
+        >
+          <div class="command-phrase">
+            <span class="phrase-text">"{{ cmd.phrase }}"</span>
+            <span class="phrase-listen" aria-label="Escuchar comando">🔊</span>
+          </div>
+          <p class="command-description">{{ cmd.description }}</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips Section -->
+  <div class="tips-section" role="note" aria-label="Consejos adicionales">
+    <h2 class="tips-title">💡 Consejos</h2>
+    <ul class="tips-list">
+      <li>Para activar el control por voz, presiona el botón de micrófono en la barra superior.</li>
+      <li>Di <strong>"ayuda"</strong> en cualquier momento para escuchar los comandos disponibles.</li>
+      <li>Para confirmar acciones di <strong>"sí"</strong>, para cancelar di <strong>"no"</strong>.</li>
+      <li>El control por voz funciona mejor en ambientes silenciosos.</li>
+    </ul>
+  </div>
+
+</div>

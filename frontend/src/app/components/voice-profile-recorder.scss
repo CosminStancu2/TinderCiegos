@@ -1,0 +1,597 @@
+/* Voice Profile Recorder Component - Accessibility First Styles */
+
+.voice-recorder-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.voice-recorder-modal {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 25px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  backdrop-filter: blur(10px);
+  position: relative;
+}
+
+/* Header */
+.recorder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 25px;
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 25px 25px 0 0;
+}
+
+.close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover:not(:disabled) {
+  background: rgba(255, 71, 87, 0.3);
+  border-color: rgba(255, 71, 87, 0.5);
+  transform: scale(1.05);
+}
+
+.close-btn:focus-visible {
+  outline: 3px solid #ff6b35;
+  outline-offset: 2px;
+}
+
+.close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.close-icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.header-content {
+  flex: 1;
+  text-align: center;
+}
+
+.recorder-title {
+  font-size: 1.6em;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+}
+
+.recorder-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 500;
+}
+
+.status-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #00b894;
+}
+
+.status-indicator.recording {
+  background: #ff4757;
+  animation: statusPulse 1.5s infinite;
+}
+
+.status-indicator.processing {
+  background: #ffa502;
+  animation: statusPulse 1.5s infinite;
+}
+
+@keyframes statusPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+  70% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+   100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+/* Main Content */
+.recorder-content {
+  padding: 30px;
+}
+
+/* Visualizer Section */
+.visualizer-section {
+  margin-bottom: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.visualizer-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.frequency-bars {
+  display: flex;
+  gap: 3px;
+  height: 60px;
+  align-items: flex-end;
+}
+
+.frequency-bar {
+  width: 8px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.bar-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, #00b894, #00cec9);
+  border-radius: 3px 3px 0 0;
+  transition: height 0.1s ease;
+}
+
+.recording .frequency-bar .bar-fill {
+  animation: barAnimation 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes barAnimation {
+  0% { height: 20%; }
+  100% { height: 80%; }
+}
+
+/* Central Recording Indicator */
+.recording-indicator-center {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicator-circle {
+  width: 120px;
+  height: 120px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.recording .indicator-circle {
+  border-color: #ff4757;
+  background: rgba(255, 71, 87, 0.1);
+  animation: indicatorPulse 1.5s infinite;
+}
+
+.processing .indicator-circle {
+  border-color: #ffa502;
+  animation: indicatorSpin 1s linear infinite;
+}
+
+@keyframes indicatorPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+  70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+}
+
+@keyframes indicatorSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.pulse-ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border: 2px solid rgba(255, 71, 87, 0.5);
+  border-radius: 50%;
+  animation: pulseRing 2s infinite;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.indicator-icon {
+  width: 40px;
+  height: 40px;
+  fill: white;
+}
+
+/* Time Display */
+.time-display {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: white;
+  font-size: 0.9em;
+}
+
+.time-elapsed {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 1.8em;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+}
+
+.time-label {
+  font-size: 1em;
+  opacity: 0.8;
+}
+
+.progress-bar {
+  width: 200px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00b894, #00cec9);
+  transition: width 0.3s ease;
+  border-radius: 3px;
+}
+
+.time-limit {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+/* Instructions Section */
+.instructions-section {
+  margin-bottom: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.instructions-title {
+  font-size: 1.2em;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  margin: 0 0 20px 0;
+}
+
+.instruction-list {
+  display: grid;
+  gap: 20px;
+}
+
+.instruction-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.instruction-icon {
+  font-size: 1.5em;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.instruction-text {
+  flex: 1;
+}
+
+.instruction-text h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 8px 0;
+}
+
+.instruction-text p {
+  font-size: 0.95em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+/* Accessibility Tips */
+.accessibility-tips {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.tips-title {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 15px 0;
+}
+
+.tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tips-list li {
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 8px;
+  padding-left: 20px;
+  position: relative;
+}
+
+.tips-list li:before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #00cec9;
+  font-weight: bold;
+}
+
+/* Voice Commands Section */
+.voice-commands-section {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.commands-title {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  margin: 0 0 15px 0;
+}
+
+.commands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.command-item {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.command-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.command-item:focus-visible {
+  outline: 3px solid #ff6b35;
+  outline-offset: 2px;
+}
+
+.command-text {
+  color: white;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+
+/* Action Buttons */
+.recorder-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  padding: 0 25px 25px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 30px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  font-size: 1em;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn:focus-visible {
+  outline: 3px solid #ff6b35;
+  outline-offset: 2px;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  border-color: rgba(255, 71, 87, 0.5);
+  background: rgba(255, 71, 87, 0.2);
+}
+
+.record-btn.recording {
+  border-color: #ff4757;
+  background: rgba(255, 71, 87, 0.2);
+  animation: recordBtnPulse 1.5s infinite;
+}
+
+.record-btn.processing {
+  border-color: #ffa502;
+  background: rgba(255, 165, 2, 0.2);
+}
+
+@keyframes recordBtnPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.5); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.btn-text {
+  font-size: 1em;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .voice-recorder-modal {
+    margin: 20px;
+    max-width: calc(100% - 40px);
+    max-height: calc(100vh - 40px);
+  }
+
+  .recorder-header {
+    padding: 15px 20px;
+  }
+
+  .recorder-title {
+    font-size: 1.4em;
+  }
+
+  .recorder-content {
+    padding: 20px;
+  }
+
+  .frequency-bars {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .indicator-circle {
+    width: 100px;
+    height: 100px;
+  }
+
+  .time-display {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 150px;
+  }
+
+  .commands-grid {
+    grid-template-columns: 1fr;
+  }
+  }
+
+@media (max-width: 480px) {
+  .voice-recorder-overlay {
+    padding: 10px;
+  }
+
+  .voice-recorder-modal {
+    margin: 10px;
+    max-width: calc(100% - 20px);
+    max-height: calc(100vh - 20px);
+  }
+
+  .recorder-header {
+    padding: 12px 15px;
+  }
+
+  .recorder-title {
+    font-size: 1.2em;
+  }
+
+  .recorder-content {
+    padding: 15px;
+  }
+
+  .visualizer-section,
+  .instructions-section,
+  .voice-commands-section {
+    padding: 15px;
+    }
+
+  .instructions-title,
+  .commands-title {
+    font-size: 1em;
+  }
+
+  .indicator-circle {
+    width: 80px;
+    height: 80px;
+  }
+
+  .indicator-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .time-elapsed {
+    font-size: 1.5em;
+  }
+
+  .recorder-actions {
+    padding: 0 15px 15px;
+  }
+
+  .action-btn {
+    padding: 12px 20px;
+    font-size: 0.9em;
+  }
+}

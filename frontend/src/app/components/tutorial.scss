@@ -1,0 +1,241 @@
+.tutorial-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  padding: 20px;
+}
+
+.tutorial-header {
+  text-align: center;
+  padding: 30px 0;
+}
+
+.tutorial-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tutorial-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.tutorial-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.tutorial-display {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.tutorial-text {
+  text-align: center;
+  
+  .intro-text {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    margin: 0;
+  }
+  
+  .current-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .complete-text {
+    font-size: 1.5rem;
+    margin: 0;
+    color: #00ff88;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.progress-container {
+  width: 100%;
+  margin-bottom: 30px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00b894, #00cec9);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  text-align: center;
+  display: block;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.tutorial-controls {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.start-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, #00b894, #00cec9);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0, 184, 148, 0.4);
+  
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 25px rgba(0, 184, 148, 0.5);
+  }
+  
+  &:focus {
+    outline: 3px solid white;
+    outline-offset: 3px;
+  }
+  
+  .play-icon {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+}
+
+.stop-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+  
+  &:hover {
+    transform: scale(1.05);
+  }
+  
+  &:focus {
+    outline: 3px solid white;
+    outline-offset: 3px;
+  }
+  
+  .stop-icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+}
+
+.skip-btn {
+  display: flex;
+  align-items: center;
+  padding: 18px 30px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+  }
+  
+  &:focus {
+    outline: 3px solid white;
+    outline-offset: 3px;
+  }
+}
+
+.tutorial-tips {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  padding: 20px;
+  width: 100%;
+  
+  h2 {
+    margin: 0 0 15px;
+    font-size: 1.2rem;
+  }
+  
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    
+    li {
+      margin-bottom: 10px;
+      line-height: 1.5;
+      
+      kbd {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+.tutorial-footer {
+  text-align: center;
+  padding: 20px 0;
+  opacity: 0.7;
+  
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
